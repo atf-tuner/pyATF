@@ -1,12 +1,10 @@
 from typing import Dict, Iterable, Optional, Set
 
-from pyatf.search_techniques import (
-    DifferentialEvolution,
-    PatternSearch,
-    SimulatedAnnealing,
-    Torczon,
-)
+from pyatf.search_techniques.differential_evolution import DifferentialEvolution
+from pyatf.search_techniques.pattern_search import PatternSearch
 from pyatf.search_techniques.search_technique import SearchTechnique
+from pyatf.search_techniques.simulated_annealing import SimulatedAnnealing
+from pyatf.search_techniques.torczon import Torczon
 from pyatf.tuning_data import Coordinates, Cost
 
 

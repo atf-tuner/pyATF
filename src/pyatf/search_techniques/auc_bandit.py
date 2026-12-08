@@ -3,8 +3,10 @@ import operator
 import random
 from typing import Dict, Iterable, List, Optional, Set
 
-from pyatf.search_techniques import PatternSearch, SimulatedAnnealing, Torczon
+from pyatf.search_techniques.pattern_search import PatternSearch
 from pyatf.search_techniques.search_technique import SearchTechnique
+from pyatf.search_techniques.simulated_annealing import SimulatedAnnealing
+from pyatf.search_techniques.torczon import Torczon
 from pyatf.tuning_data import Coordinates, Cost
 
 DEFAULT_C = 0.05
