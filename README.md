@@ -19,7 +19,7 @@ The full documentation is available [here](https://atf-tuner.org/pyATF/).
 
 ## Installation
 
-pyATF requires Python 3.9+ and can be installed using `pip`:
+pyATF requires Python 3.10+ and can be installed using `pip`:
 
     pip install pyatf
 
