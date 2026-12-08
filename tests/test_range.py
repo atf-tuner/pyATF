@@ -131,18 +131,18 @@ class TestSet(unittest.TestCase):
         self.assertSequenceEqual([], list(s))
 
     def test_single_element_set(self):
-        s = Set('val1')
-        self.assertSequenceEqual(['val1'], list(s))
-        self.assertEqual('val1', s[0])
+        s = Set("val1")
+        self.assertSequenceEqual(["val1"], list(s))
+        self.assertEqual("val1", s[0])
 
     def test_multi_element_set(self):
-        s = Set('val1', 'val2', 'val3')
-        self.assertSequenceEqual(['val1', 'val2', 'val3'], list(s))
-        self.assertEqual('val1', s[0])
-        self.assertEqual('val2', s[1])
-        self.assertEqual('val3', s[2])
+        s = Set("val1", "val2", "val3")
+        self.assertSequenceEqual(["val1", "val2", "val3"], list(s))
+        self.assertEqual("val1", s[0])
+        self.assertEqual("val2", s[1])
+        self.assertEqual("val3", s[2])
 
     def test_multiple_iterations(self):
-        s = Set('val1', 'val2')
-        self.assertSequenceEqual(['val1', 'val2'], list(s))
-        self.assertSequenceEqual(['val1', 'val2'], list(s))
+        s = Set("val1", "val2")
+        self.assertSequenceEqual(["val1", "val2"], list(s))
+        self.assertSequenceEqual(["val1", "val2"], list(s))

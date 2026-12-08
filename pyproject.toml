@@ -34,3 +34,19 @@ exclude = [
     ".gitignore",
     ".pyproject.toml"
 ]
+
+[project.optional-dependencies]
+dev = [
+  "black~=26.5.1",
+  "isort~=8.0.1",
+]
+
+[tool.black]
+line-length = 88
+target-version = ["py310"]
+
+[tool.isort]
+profile = "black"
+line_length = 88
+src_paths = ["src"]
+known_first_party = ["pyatf"]

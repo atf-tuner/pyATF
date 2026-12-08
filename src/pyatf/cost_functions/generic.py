@@ -3,7 +3,7 @@ import subprocess
 import time
 from typing import Optional
 
-from pyatf.tuning_data import Configuration, CostFunctionError, Cost
+from pyatf.tuning_data import Configuration, Cost, CostFunctionError
 
 
 class CostFunction:
@@ -30,18 +30,22 @@ class CostFunction:
         if self._compile_command is not None:
             ret = subprocess.run(self._compile_command, env=augmented_env, shell=True)
             if ret.returncode != 0:
-                raise CostFunctionError('error while executing compile command: ' + self._compile_command)
+                raise CostFunctionError(
+                    "error while executing compile command: " + self._compile_command
+                )
 
         # execute run command
         run_start = time.perf_counter_ns()
         ret = subprocess.run(self._run_command, env=augmented_env, shell=True)
         run_end = time.perf_counter_ns()
         if ret.returncode != 0:
-            raise CostFunctionError('error while executing run command: ' + self._run_command)
+            raise CostFunctionError(
+                "error while executing run command: " + self._run_command
+            )
 
         # get configuration cost
         if self._cost_file is None:
             return float(run_end - run_start)
         else:
-            with open(self._cost_file, 'r') as cost_file:
+            with open(self._cost_file, "r") as cost_file:
                 return float(cost_file.read())

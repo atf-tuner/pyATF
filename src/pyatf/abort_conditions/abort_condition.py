@@ -26,7 +26,7 @@ class AbortCondition:
 
         :return: The abort condition in json format.
         """
-        return {'kind': type(self).__name__}
+        return {"kind": type(self).__name__}
 
 
 class And(AbortCondition):
@@ -56,10 +56,10 @@ class And(AbortCondition):
         return min_progress
 
     def to_json(self):
-        return {'kind': 'And', 'conditions': list(
-            c.to_json()
-            for c in self._conditions
-        )}
+        return {
+            "kind": "And",
+            "conditions": list(c.to_json() for c in self._conditions),
+        }
 
 
 class Or(AbortCondition):
@@ -89,7 +89,4 @@ class Or(AbortCondition):
         return max_progress
 
     def to_json(self):
-        return {'kind': 'Or', 'conditions': list(
-            c.to_json()
-            for c in self._conditions
-        )}
+        return {"kind": "Or", "conditions": list(c.to_json() for c in self._conditions)}

@@ -1,6 +1,6 @@
 import inspect
 import math
-from typing import Optional, Callable, Union
+from typing import Callable, Optional, Union
 
 
 class Range:
@@ -18,14 +18,21 @@ class Range:
 
 
 class Interval(Range):
-    def __init__(self, start: Union[int, float], end: Union[int, float], step: Union[int, float] = 1,
-                 generator: Optional[Callable[[Union[int, float]], Union[int, float]]] = None):
+    def __init__(
+        self,
+        start: Union[int, float],
+        end: Union[int, float],
+        step: Union[int, float] = 1,
+        generator: Optional[Callable[[Union[int, float]], Union[int, float]]] = None,
+    ):
         arg_types = type(start), type(end), type(step)
         if any(map(lambda t: t not in (int, float), arg_types)):
-            raise TypeError('invalid argument type: '
-                            'expecting arguments start, end, and step to be of type int or float')
+            raise TypeError(
+                "invalid argument type: "
+                "expecting arguments start, end, and step to be of type int or float"
+            )
         if step == 0:
-            raise ValueError('invalid argument value: expecting step != 0')
+            raise ValueError("invalid argument value: expecting step != 0")
 
         if any(map(lambda t: t == float, arg_types)):
             self._num_values = 0
@@ -39,14 +46,12 @@ class Interval(Range):
             self._end = self._num_values - 1
             self._step = 1
             if generator is None:
-                self._generator = (
-                    lambda i, float_start=start, float_end=end, float_step=step, num_values=self._num_values:
+                self._generator = lambda i, float_start=start, float_end=end, float_step=step, num_values=self._num_values: (
                     float_start + i * float_step
                 )
             else:
-                self._generator = (
-                    lambda i, float_start=start, float_end=end, float_step=step, float_generator=generator,
-                           num_values=self._num_values: float_generator(float_start + i * float_step)
+                self._generator = lambda i, float_start=start, float_end=end, float_step=step, float_generator=generator, num_values=self._num_values: (
+                    float_generator(float_start + i * float_step)
                 )
         else:
             self._start = start
@@ -62,9 +67,17 @@ class Interval(Range):
 
         self._yield_func = None
         if self._step < 0:
-            self._yield_func = self._dec_yield if self._generator is None else self._dec_generator_yield
+            self._yield_func = (
+                self._dec_yield
+                if self._generator is None
+                else self._dec_generator_yield
+            )
         else:
-            self._yield_func = self._inc_yield if self._generator is None else self._inc_generator_yield
+            self._yield_func = (
+                self._inc_yield
+                if self._generator is None
+                else self._inc_generator_yield
+            )
 
     def _dec_yield(self):
         next_value = self._start
@@ -98,7 +111,7 @@ class Interval(Range):
 
     def __getitem__(self, item: int):
         if item < 0 or item >= self._num_values:
-            raise ValueError(f'out of bounds: {item}')
+            raise ValueError(f"out of bounds: {item}")
         value = self._start + item * self._step
         if self._generator is not None:
             value = self._generator(value)
@@ -106,13 +119,13 @@ class Interval(Range):
 
     def to_json(self):
         json = {
-            'kind': 'Interval',
-            'start': self._start,
-            'end': self._end,
-            'step': self._step
+            "kind": "Interval",
+            "start": self._start,
+            "end": self._end,
+            "step": self._step,
         }
         if self._generator is not None:
-            json['generator'] = inspect.getsource(self._generator)
+            json["generator"] = inspect.getsource(self._generator)
         return json
 
 
@@ -131,7 +144,4 @@ class Set(Range):
         return self._values[item]
 
     def to_json(self):
-        return {
-            'kind': 'Set',
-            'values': list(self._values)
-        }
+        return {"kind": "Set", "values": list(self._values)}

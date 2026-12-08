@@ -10,10 +10,12 @@ class Evaluations(AbortCondition):
         return tuning_data.number_of_evaluated_configurations >= self._evaluations
 
     def progress(self, tuning_data: TuningData):
-        return min(1.0, tuning_data.number_of_evaluated_configurations / self._evaluations)
+        return min(
+            1.0, tuning_data.number_of_evaluated_configurations / self._evaluations
+        )
 
     def to_json(self):
-        return {'kind': 'Evaluations', 'evaluations': self._evaluations}
+        return {"kind": "Evaluations", "evaluations": self._evaluations}
 
 
 class ValidEvaluations(AbortCondition):
@@ -21,10 +23,20 @@ class ValidEvaluations(AbortCondition):
         self._valid_evaluations = valid_evaluations
 
     def stop(self, tuning_data: TuningData):
-        return tuning_data.number_of_evaluated_valid_configurations >= self._valid_evaluations
+        return (
+            tuning_data.number_of_evaluated_valid_configurations
+            >= self._valid_evaluations
+        )
 
     def progress(self, tuning_data: TuningData):
-        return min(1.0, tuning_data.number_of_evaluated_valid_configurations / self._valid_evaluations)
+        return min(
+            1.0,
+            tuning_data.number_of_evaluated_valid_configurations
+            / self._valid_evaluations,
+        )
 
     def to_json(self):
-        return {'kind': 'ValidEvaluations', 'valid_evaluations': self._valid_evaluations}
+        return {
+            "kind": "ValidEvaluations",
+            "valid_evaluations": self._valid_evaluations,
+        }

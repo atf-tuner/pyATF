@@ -1,8 +1,8 @@
 import random
-from typing import Set, Dict, Optional
+from typing import Dict, Optional, Set
 
 from pyatf.search_techniques.search_technique import SearchTechnique
-from pyatf.tuning_data import Cost, Coordinates
+from pyatf.tuning_data import Coordinates, Cost
 
 
 class Random(SearchTechnique):
