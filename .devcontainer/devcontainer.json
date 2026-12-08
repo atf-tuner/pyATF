@@ -1,0 +1,18 @@
+{
+  "name": "pyATF",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/nvidia-cuda:3": {
+      "cudaVersion": "13.0",
+      "installToolkit": true
+    }
+  },
+  "postCreateCommand": "pip install -e .",
+  "remoteUser": "vscode",
+  "hostRequirements": {
+    "gpu": "optional"
+  },
+  "runArgs": ["--gpus", "all"]
+}
