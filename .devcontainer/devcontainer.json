@@ -38,7 +38,7 @@
       }
     }
   },
-  "postCreateCommand": "pip install -e \".[dev]\"",
+  "postCreateCommand": "pip install -e \".[dev,opencl,cuda]\"",
   "remoteUser": "vscode",
   "hostRequirements": {
     "gpu": "optional"

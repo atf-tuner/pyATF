@@ -40,6 +40,14 @@ dev = [
   "black~=26.5.1",
   "isort~=8.0.1",
 ]
+opencl = [
+  "numpy",
+  "pyopencl",
+]
+cuda = [
+  "numpy",
+  "cuda-python",
+]
 
 [tool.black]
 line-length = 88
