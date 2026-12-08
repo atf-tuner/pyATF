@@ -11,7 +11,7 @@ class TestTP(unittest.TestCase):
             {
                 "name": "tp1",
                 "range": {"kind": "Interval", "start": 1, "end": 10, "step": 1},
-                "constraint": """tp1 = TP('tp1', Interval(1, 10), lambda tp1: True)\n""",
+                "constraint": """tp1 = TP("tp1", Interval(1, 10), lambda tp1: True)\n""",
             },
             tp1.to_json(),
         )
