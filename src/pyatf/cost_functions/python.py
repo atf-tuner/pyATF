@@ -1,5 +1,5 @@
 import time
-from typing import Type, Tuple, Any, Dict
+from typing import Any, Dict, Tuple, Type
 
 from pyatf.tuning_data import Configuration, Cost
 
@@ -26,4 +26,6 @@ class CostFunction:
         self._type_to_tune = type_to_tune
 
     def __call__(self, *args, **kwargs):
-        return CostFunction.CostFunctionWithTypeAndArgs(self._type_to_tune, *args, **kwargs)
+        return CostFunction.CostFunctionWithTypeAndArgs(
+            self._type_to_tune, *args, **kwargs
+        )

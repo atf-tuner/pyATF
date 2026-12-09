@@ -1,4 +1,4 @@
-from typing import Set, Dict
+from typing import Dict, Set
 
 from pyatf.tuning_data import Cost, Index
 
@@ -44,4 +44,4 @@ class SearchTechnique1D:
 
         :return: The search technique in json format.
         """
-        return {'kind': type(self).__name__}
+        return {"kind": type(self).__name__}

@@ -1,10 +1,12 @@
 import math
 import operator
 import random
-from typing import Set, Dict, Iterable, Optional, List
+from typing import Dict, Iterable, List, Optional, Set
 
-from pyatf.search_techniques import SimulatedAnnealing, PatternSearch, Torczon
+from pyatf.search_techniques.pattern_search import PatternSearch
 from pyatf.search_techniques.search_technique import SearchTechnique
+from pyatf.search_techniques.simulated_annealing import SimulatedAnnealing
+from pyatf.search_techniques.torczon import Torczon
 from pyatf.tuning_data import Coordinates, Cost
 
 DEFAULT_C = 0.05
@@ -16,8 +18,16 @@ class AUCBandit(SearchTechnique):
         technique_idx: int = None
         cost_has_improved: bool = None
 
-    def __init__(self, techniques: Iterable[SearchTechnique] = (SimulatedAnnealing(), PatternSearch(), Torczon()),
-                 c: float = DEFAULT_C, window_size: int = DEFAULT_WINDOW_SIZE):
+    def __init__(
+        self,
+        techniques: Iterable[SearchTechnique] = (
+            SimulatedAnnealing(),
+            PatternSearch(),
+            Torczon(),
+        ),
+        c: float = DEFAULT_C,
+        window_size: int = DEFAULT_WINDOW_SIZE,
+    ):
         self._techniques = tuple(techniques)
         self._num_techniques = len(self._techniques)
         self._c = c
@@ -34,7 +44,7 @@ class AUCBandit(SearchTechnique):
         for technique in self._techniques:
             technique.initialize(dimensionality)
         self._current_technique_idx = 0
-        self._current_best_cost = float('inf')
+        self._current_best_cost = float("inf")
         self._history = []
         self._uses = [0] * self._num_techniques
         self._raw_auc = [0] * self._num_techniques
@@ -62,7 +72,9 @@ class AUCBandit(SearchTechnique):
         if len(self._history) == self._window_size:
             oldest_technique = self._history[0]
             self._uses[oldest_technique.technique_idx] -= 1
-            self._raw_auc[oldest_technique.technique_idx] -= self._decay[oldest_technique.technique_idx]
+            self._raw_auc[oldest_technique.technique_idx] -= self._decay[
+                oldest_technique.technique_idx
+            ]
             if oldest_technique.cost_has_improved:
                 self._decay[oldest_technique.technique_idx] -= 1
             del self._history[0]
@@ -77,22 +89,32 @@ class AUCBandit(SearchTechnique):
 
     def _calculate_auc(self, technique_idx: int):
         if self._uses[technique_idx] > 0:
-            return self._raw_auc[technique_idx] * 2.0 / (self._uses[technique_idx] * (self._uses[technique_idx] + 1.0))
+            return (
+                self._raw_auc[technique_idx]
+                * 2.0
+                / (self._uses[technique_idx] * (self._uses[technique_idx] + 1.0))
+            )
         else:
             return 0.0
 
     def _calculate_exploration_value(self, technique_idx: int):
         if self._uses[technique_idx] > 0:
-            return math.sqrt(2.0 * math.log2(len(self._history)) / self._uses[technique_idx])
+            return math.sqrt(
+                2.0 * math.log2(len(self._history)) / self._uses[technique_idx]
+            )
         else:
-            return float('inf')
+            return float("inf")
 
     def _calculate_score(self, technique_idx: int):
-        return self._calculate_auc(technique_idx) + self._c * self._calculate_exploration_value(technique_idx)
+        return self._calculate_auc(
+            technique_idx
+        ) + self._c * self._calculate_exploration_value(technique_idx)
 
     def _get_best_technique_idx(self):
         indices = list(range(self._num_techniques))
         random.shuffle(indices)
-        technique_idx_with_max_score, _ = max(enumerate(map(lambda idx: (idx, self._calculate_score(idx)), indices)),
-                                              key=operator.itemgetter(1))
+        technique_idx_with_max_score, _ = max(
+            enumerate(map(lambda idx: (idx, self._calculate_score(idx)), indices)),
+            key=operator.itemgetter(1),
+        )
         return technique_idx_with_max_score

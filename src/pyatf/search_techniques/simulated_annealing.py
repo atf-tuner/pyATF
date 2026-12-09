@@ -1,15 +1,15 @@
 import math
 import random
 from enum import Enum
-from typing import Set, Dict, Optional, List
+from typing import Dict, List, Optional, Set
 
 from pyatf.search_techniques.search_technique import SearchTechnique
-from pyatf.tuning_data import Cost, Coordinates
+from pyatf.tuning_data import Coordinates, Cost
 
 
 def interp(a: float, b: float, t: float):
     if t < 0 or t > 1:
-        raise ValueError('expecting t to be in [0,1]')
+        raise ValueError("expecting t to be in [0,1]")
     return a + t * (b - a)
 
 
@@ -29,7 +29,7 @@ def AcceptanceFunction(e: float, e_new: float, temp: float):
 
 def relative(result1: float, result2: Optional[float]):
     if result2 == 0.0:
-        return result1 * float('inf')
+        return result1 * float("inf")
     return result1 / result2
 
 
@@ -84,7 +84,13 @@ class SimulatedAnnealing(SearchTechnique):
         self._schedule = []
         for t in range(len(self._temps) - 1):
             for steps in range(self._interp_steps[t], 0, -1):
-                self._schedule.append(interp(self._temps[t + 1], self._temps[t], steps / self._interp_steps[t]))
+                self._schedule.append(
+                    interp(
+                        self._temps[t + 1],
+                        self._temps[t],
+                        steps / self._interp_steps[t],
+                    )
+                )
         self._schedule.append(self._temps[-1])
         self._max_time = len(self._schedule) - 1
         self._neighbors = {}
@@ -97,13 +103,17 @@ class SimulatedAnnealing(SearchTechnique):
             self._current_parameter = 0
             self._temp = self._schedule[min(self._time, self._max_time)]
             self._step_size = get_step_size(self._time, self._temp)
-            self._current_coordinates = tuple(1.0 - random.random() for _ in range(self._dimensionality))
+            self._current_coordinates = tuple(
+                1.0 - random.random() for _ in range(self._dimensionality)
+            )
             self._neighbors[self._current_coordinates] = 0.0
             return {clamp_coordinates_capped(self._current_coordinates)}
         elif self._current_state == SimulatedAnnealing.State.EXPLORE_PLUS:
             if self._current_coordinates[self._current_parameter] < 1.0:
                 new_coordinates = list(self._current_coordinates)
-                new_coordinates[self._current_parameter] += self._step_size * random.random()
+                new_coordinates[self._current_parameter] += (
+                    self._step_size * random.random()
+                )
                 new_coordinates = tuple(new_coordinates)
                 self._neighbors[new_coordinates] = 0.0
                 if self._current_coordinates[self._current_parameter] <= 0.0:
@@ -112,23 +122,27 @@ class SimulatedAnnealing(SearchTechnique):
             else:
                 self._current_state = SimulatedAnnealing.State.EXPLORE_MINUS
                 new_coordinates = list(self._current_coordinates)
-                new_coordinates[self._current_parameter] -= self._step_size * random.random()
+                new_coordinates[self._current_parameter] -= (
+                    self._step_size * random.random()
+                )
                 new_coordinates = tuple(new_coordinates)
                 self._neighbors[new_coordinates] = 0.0
                 return {clamp_coordinates_capped(new_coordinates)}
         elif self._current_state == SimulatedAnnealing.State.EXPLORE_MINUS:
             new_coordinates = list(self._current_coordinates)
-            new_coordinates[self._current_parameter] -= self._step_size * random.random()
+            new_coordinates[self._current_parameter] -= (
+                self._step_size * random.random()
+            )
             new_coordinates = tuple(new_coordinates)
             self._neighbors[new_coordinates] = 0.0
             return {clamp_coordinates_capped(new_coordinates)}
 
     def report_costs(self, costs: Dict[Coordinates, Cost]):
         if len(costs) != 1:
-            raise ValueError('expecting costs for exactly one coordinate')
+            raise ValueError("expecting costs for exactly one coordinate")
         coordinates, cost = next(iter(costs.items()))
         if cost is None:
-            cost = float('inf')
+            cost = float("inf")
         if self._current_state == SimulatedAnnealing.State.INITIALIZATION:
             self._neighbors[coordinates] = cost
             self._best_coordinates = coordinates
@@ -154,10 +168,12 @@ class SimulatedAnnealing(SearchTechnique):
                         self._current_coordinates = self._best_coordinates
                         current_result = self._best_result
                         break
-                    candidate_coordinates, candidate_cost = random.choice(list(self._neighbors.items()))
-                    if random.random() < AcceptanceFunction(1.0,
-                                                            relative(candidate_cost, self._best_result),
-                                                            self._temp):
+                    candidate_coordinates, candidate_cost = random.choice(
+                        list(self._neighbors.items())
+                    )
+                    if random.random() < AcceptanceFunction(
+                        1.0, relative(candidate_cost, self._best_result), self._temp
+                    ):
                         self._current_coordinates = candidate_coordinates
                         current_result = candidate_cost
                         break

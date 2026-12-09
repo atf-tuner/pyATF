@@ -2,7 +2,7 @@
 
 ## Installation
 
-pyATF requires Python 3.9+ and can be installed using `pip`:
+pyATF requires Python 3.10+ and can be installed using `pip`:
 
     pip install pyatf
 
@@ -55,14 +55,14 @@ For this, the user describes the space using tuning parameters, which are in thi
 1. `WPT` (*Work Per Thread*) -- a parameter in the interval {math}`[1,\texttt{N}]_\mathbb{N}` that has to divide the input size `N`:
 
 ```python
-WPT = TP( 'WPT', Interval( 1,N ), lambda WPT: N % WPT == 0 )
+WPT = TP( "WPT", Interval( 1,N ), lambda WPT: N % WPT == 0 )
 ```
 
 
 2. `LS` (*Local Size*) -- a parameter in the interval {math}`[1,\texttt{N}]_\mathbb{N}` that has to divide the global size `N/WPT`:
 
 ```python
-LS = TP( 'LS', Interval( 1,N ), lambda WPT, LS: (N / WPT) % LS == 0 )
+LS = TP( "LS", Interval( 1,N ), lambda WPT, LS: (N / WPT) % LS == 0 )
 ```
 
 The pyATF user can set arbitrary constraints on tuning parameters.
@@ -85,7 +85,7 @@ For user’s convenience, pyATF provides pre-implemented cost functions for auto
 For our `saxpy` example, we use pyATF's pre-implemented OpenCL cost function `opencl.CostFunction`, as follows:
 
 ```python
-saxpy_kernel = opencl.Kernel( opencl.source(saxpy_kernel_as_string), 'saxpy' )  # kernel's code & name
+saxpy_kernel = opencl.Kernel( opencl.source(saxpy_kernel_as_string), "saxpy" )  # kernel's code & name
 
 cf_saxpy = opencl.CostFunction( saxpy_kernel ).platform_id( 0 )                                     \ # OpenCL platform id
                                               .device_id( 0 )                                       \ # OpenCL device id

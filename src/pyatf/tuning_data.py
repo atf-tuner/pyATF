@@ -1,8 +1,8 @@
 import copy
 import time
-from datetime import timedelta, datetime
+from datetime import datetime, timedelta
 from math import ceil
-from typing import Any, Dict, Optional, Tuple, Callable, List
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 Configuration = Dict[str, Any]
 
@@ -22,11 +22,18 @@ Index = int
 
 class History:
     class Entry:
-        def __init__(self, timestamp: datetime, timedelta_since_tuning_start: timedelta,
-                     evaluations: int, valid_evaluations: int,
-                     configuration: Configuration, valid: bool, cost: Optional[Cost] = None,
-                     search_space_coordinates: Optional[Coordinates] = None,
-                     search_space_index: Optional[Index] = None):
+        def __init__(
+            self,
+            timestamp: datetime,
+            timedelta_since_tuning_start: timedelta,
+            evaluations: int,
+            valid_evaluations: int,
+            configuration: Configuration,
+            valid: bool,
+            cost: Optional[Cost] = None,
+            search_space_coordinates: Optional[Coordinates] = None,
+            search_space_index: Optional[Index] = None,
+        ):
             self._timestamp = timestamp
             self._timedelta_since_tuning_start = timedelta_since_tuning_start
             self._evaluations = evaluations
@@ -74,24 +81,28 @@ class History:
             return self._search_space_index
 
         def to_json(self):
-            microseconds = ceil(self.timedelta_since_tuning_start.total_seconds() * 1000000)
-            timedelta_since_tuning_start_str = (f'{microseconds // 3600000000}'
-                                                f':{microseconds // 60000000 % 60:02d}'
-                                                f':{microseconds // 1000000 % 60:02d}'
-                                                f'.{microseconds % 1000000:06d}')
+            microseconds = ceil(
+                self.timedelta_since_tuning_start.total_seconds() * 1000000
+            )
+            timedelta_since_tuning_start_str = (
+                f"{microseconds // 3600000000}"
+                f":{microseconds // 60000000 % 60:02d}"
+                f":{microseconds // 1000000 % 60:02d}"
+                f".{microseconds % 1000000:06d}"
+            )
             json = {
-                'timestamp': self._timestamp.strftime('%Y-%m-%dT%H:%M:%S.%f'),
-                'timedelta_since_tuning_start': timedelta_since_tuning_start_str,
-                'evaluations': self._evaluations,
-                'valid_evaluations': self._valid_evaluations,
-                'configuration': copy.deepcopy(self._configuration),
-                'valid': self._valid,
-                'cost': self._cost
+                "timestamp": self._timestamp.strftime("%Y-%m-%dT%H:%M:%S.%f"),
+                "timedelta_since_tuning_start": timedelta_since_tuning_start_str,
+                "evaluations": self._evaluations,
+                "valid_evaluations": self._valid_evaluations,
+                "configuration": copy.deepcopy(self._configuration),
+                "valid": self._valid,
+                "cost": self._cost,
             }
             if self._search_space_coordinates is not None:
-                json['search_space_coordinates'] = self._search_space_coordinates
+                json["search_space_coordinates"] = self._search_space_coordinates
             if self._search_space_index is not None:
-                json['search_space_index'] = self._search_space_index
+                json["search_space_index"] = self._search_space_index
             return json
 
     def __init__(self):
@@ -117,13 +128,15 @@ class History:
 
 
 class TuningData:
-    def __init__(self,
-                 tuning_parameters: List[Dict],
-                 constrained_search_space_size: int,
-                 unconstrained_search_space_size: int,
-                 search_space_generation_ns: int,
-                 search_technique: Dict,
-                 abort_condition: Dict):
+    def __init__(
+        self,
+        tuning_parameters: List[Dict],
+        constrained_search_space_size: int,
+        unconstrained_search_space_size: int,
+        search_space_generation_ns: int,
+        search_technique: Dict,
+        abort_condition: Dict,
+    ):
         self.tuning_parameters = copy.deepcopy(tuning_parameters)
         self.constrained_search_space_size = constrained_search_space_size
         self.unconstrained_search_space_size = unconstrained_search_space_size
@@ -144,7 +157,9 @@ class TuningData:
     def total_tuning_duration(self):
         if self._total_tuning_duration is None:
             now = self.tuning_start_timestamp + timedelta(
-                microseconds=(time.perf_counter_ns() - self._tuning_start_perf_counter) / 1000
+                microseconds=(
+                    (time.perf_counter_ns() - self._tuning_start_perf_counter) / 1000
+                )
             )
             return now - self.tuning_start_timestamp
         else:
@@ -198,16 +213,25 @@ class TuningData:
         else:
             return self.improvement_history[-1].valid_evaluations
 
-    def record_evaluation(self, configuration: Configuration, valid: bool, cost: Optional[Cost] = None,
-                          search_space_coordinates: Optional[Coordinates] = None,
-                          search_space_index: Optional[Index] = None) -> datetime:
+    def record_evaluation(
+        self,
+        configuration: Configuration,
+        valid: bool,
+        cost: Optional[Cost] = None,
+        search_space_coordinates: Optional[Coordinates] = None,
+        search_space_index: Optional[Index] = None,
+    ) -> datetime:
         now = self.tuning_start_timestamp + timedelta(
-            microseconds=(time.perf_counter_ns() - self._tuning_start_perf_counter) / 1000
+            microseconds=(
+                (time.perf_counter_ns() - self._tuning_start_perf_counter) / 1000
+            )
         )
         if valid and cost is None:
-            raise ValueError('expecting cost if valid is True')
+            raise ValueError("expecting cost if valid is True")
         if self._total_tuning_duration is not None:
-            raise ValueError('cannot record evaluations after tuning finish has been recorded')
+            raise ValueError(
+                "cannot record evaluations after tuning finish has been recorded"
+            )
 
         self.number_of_evaluated_configurations += 1
         if valid:
@@ -223,58 +247,77 @@ class TuningData:
             valid,
             cost,
             search_space_coordinates,
-            search_space_index
+            search_space_index,
         )
         self.history.append(entry)
-        new_best = valid and (self.improvement_history.is_empty() or cost < self.improvement_history[-1].cost)
+        new_best = valid and (
+            self.improvement_history.is_empty()
+            or cost < self.improvement_history[-1].cost
+        )
         if new_best:
             self.improvement_history.append(entry)
         return now
 
     def record_tuning_finished(self, terminated_early: bool):
         now = self.tuning_start_timestamp + timedelta(
-            microseconds=(time.perf_counter_ns() - self._tuning_start_perf_counter) / 1000
+            microseconds=(
+                (time.perf_counter_ns() - self._tuning_start_perf_counter) / 1000
+            )
         )
         self._total_tuning_duration = now - self.tuning_start_timestamp
         self.terminated_early = terminated_early
 
     def to_json(self):
-        total_tuning_microseconds = ceil(self.total_tuning_duration.total_seconds() * 1000000)
-        total_tuning_duration_str = (f'{total_tuning_microseconds // 3600000000}'
-                                     f':{total_tuning_microseconds // 60000000 % 60:02d}'
-                                     f':{total_tuning_microseconds // 1000000 % 60:02d}'
-                                     f'.{total_tuning_microseconds % 1000000:06d}')
+        total_tuning_microseconds = ceil(
+            self.total_tuning_duration.total_seconds() * 1000000
+        )
+        total_tuning_duration_str = (
+            f"{total_tuning_microseconds // 3600000000}"
+            f":{total_tuning_microseconds // 60000000 % 60:02d}"
+            f":{total_tuning_microseconds // 1000000 % 60:02d}"
+            f".{total_tuning_microseconds % 1000000:06d}"
+        )
         duration_to_min_cost_str = None
         if self.duration_to_min_cost() is not None:
-            microseconds_to_min_cost = ceil(self.duration_to_min_cost().total_seconds() * 1000000)
-            duration_to_min_cost_str = (f'{microseconds_to_min_cost // 3600000000}'
-                                        f':{microseconds_to_min_cost // 60000000 % 60:02d}'
-                                        f':{microseconds_to_min_cost // 1000000 % 60:02d}'
-                                        f'.{microseconds_to_min_cost % 1000000:06d}')
+            microseconds_to_min_cost = ceil(
+                self.duration_to_min_cost().total_seconds() * 1000000
+            )
+            duration_to_min_cost_str = (
+                f"{microseconds_to_min_cost // 3600000000}"
+                f":{microseconds_to_min_cost // 60000000 % 60:02d}"
+                f":{microseconds_to_min_cost // 1000000 % 60:02d}"
+                f".{microseconds_to_min_cost % 1000000:06d}"
+            )
         timestamp_of_min_cost_str = None
         if self.timestamp_of_min_cost() is not None:
-            timestamp_of_min_cost_str = self.timestamp_of_min_cost().strftime('%Y-%m-%dT%H:%M:%S.%f')
+            timestamp_of_min_cost_str = self.timestamp_of_min_cost().strftime(
+                "%Y-%m-%dT%H:%M:%S.%f"
+            )
         return {
-            'tuning_parameters': copy.deepcopy(self.tuning_parameters),
-            'constrained_search_space_size': self.constrained_search_space_size,
-            'unconstrained_search_space_size': self.unconstrained_search_space_size,
-            'search_space_generation_ns': self.search_space_generation_ns,
-            'search_technique': copy.deepcopy(self.search_technique),
-            'abort_condition': copy.deepcopy(self.abort_condition),
-            'tuning_start_timestamp': self.tuning_start_timestamp.strftime('%Y-%m-%dT%H:%M:%S.%f'),
-            'total_tuning_duration': total_tuning_duration_str,
-            'terminated_early': self.terminated_early,
-            'history': self.history.to_json(),
-            'improvement_history': self.improvement_history.to_json(),
-            'number_of_evaluated_configurations': self.number_of_evaluated_configurations,
-            'number_of_evaluated_valid_configurations': self.number_of_evaluated_valid_configurations,
-            'number_of_evaluated_invalid_configurations': self.number_of_evaluated_invalid_configurations,
-            'min_cost': self.min_cost(),
-            'configuration_of_min_cost': copy.deepcopy(self.configuration_of_min_cost()),
-            'search_space_coordinates_of_min_cost': self.search_space_coordinates_of_min_cost(),
-            'search_space_index_of_min_cost': self.search_space_index_of_min_cost(),
-            'timestamp_of_min_cost': timestamp_of_min_cost_str,
-            'duration_to_min_cost': duration_to_min_cost_str,
-            'evaluations_to_min_cost': self.evaluations_to_min_cost(),
-            'valid_evaluations_to_min_cost': self.valid_evaluations_to_min_cost()
+            "tuning_parameters": copy.deepcopy(self.tuning_parameters),
+            "constrained_search_space_size": self.constrained_search_space_size,
+            "unconstrained_search_space_size": self.unconstrained_search_space_size,
+            "search_space_generation_ns": self.search_space_generation_ns,
+            "search_technique": copy.deepcopy(self.search_technique),
+            "abort_condition": copy.deepcopy(self.abort_condition),
+            "tuning_start_timestamp": self.tuning_start_timestamp.strftime(
+                "%Y-%m-%dT%H:%M:%S.%f"
+            ),
+            "total_tuning_duration": total_tuning_duration_str,
+            "terminated_early": self.terminated_early,
+            "history": self.history.to_json(),
+            "improvement_history": self.improvement_history.to_json(),
+            "number_of_evaluated_configurations": self.number_of_evaluated_configurations,
+            "number_of_evaluated_valid_configurations": self.number_of_evaluated_valid_configurations,
+            "number_of_evaluated_invalid_configurations": self.number_of_evaluated_invalid_configurations,
+            "min_cost": self.min_cost(),
+            "configuration_of_min_cost": copy.deepcopy(
+                self.configuration_of_min_cost()
+            ),
+            "search_space_coordinates_of_min_cost": self.search_space_coordinates_of_min_cost(),
+            "search_space_index_of_min_cost": self.search_space_index_of_min_cost(),
+            "timestamp_of_min_cost": timestamp_of_min_cost_str,
+            "duration_to_min_cost": duration_to_min_cost_str,
+            "evaluations_to_min_cost": self.evaluations_to_min_cost(),
+            "valid_evaluations_to_min_cost": self.valid_evaluations_to_min_cost(),
         }

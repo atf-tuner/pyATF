@@ -1,4 +1,4 @@
-from typing import Set, Dict, Optional
+from typing import Dict, Optional, Set
 
 from pyatf.search_techniques.search_technique_1d import SearchTechnique1D
 from pyatf.tuning_data import Cost, Index

@@ -11,7 +11,7 @@ authors = [
 ]
 description = "Auto-Tuning Framework (ATF) is a generic, general-purpose auto-tuning approach for programs whose tuning parameters may be constrained"
 readme = "./PyPI/README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
@@ -34,3 +34,27 @@ exclude = [
     ".gitignore",
     ".pyproject.toml"
 ]
+
+[project.optional-dependencies]
+dev = [
+  "black",
+  "isort",
+]
+opencl = [
+  "numpy",
+  "pyopencl",
+]
+cuda = [
+  "numpy",
+  "cuda-python",
+]
+
+[tool.black]
+line-length = 88
+target-version = ["py310"]
+
+[tool.isort]
+profile = "black"
+line_length = 88
+src_paths = ["src"]
+known_first_party = ["pyatf"]

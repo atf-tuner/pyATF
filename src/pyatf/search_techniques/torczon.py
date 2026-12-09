@@ -2,10 +2,10 @@ import copy
 import math
 import random
 from enum import Enum
-from typing import Set, Dict, Optional
+from typing import Dict, Optional, Set
 
 from pyatf.search_techniques.search_technique import SearchTechnique
-from pyatf.tuning_data import Cost, Coordinates
+from pyatf.tuning_data import Coordinates, Cost
 
 INIT_SIMPLEX_NORMALIZED_SIDE_LENGTH = 0.1  # in (0,0.5]
 
@@ -49,7 +49,7 @@ class Torczon(SearchTechnique):
         self._current_vertex = 0
         self._current_center = 0
         self._cost_improved = True
-        self._best_cost = float('inf')
+        self._best_cost = float("inf")
 
     def finalize(self):
         pass
@@ -57,14 +57,18 @@ class Torczon(SearchTechnique):
     def get_next_coordinates(self) -> Set[Coordinates]:
         if self._current_vertex == self._dimensionality + 1:
             self._generate_next_simplex()
-        return {clamp_coordinates_capped(self._current_simplex.vertices[self._current_vertex])}
+        return {
+            clamp_coordinates_capped(
+                self._current_simplex.vertices[self._current_vertex]
+            )
+        }
 
     def report_costs(self, costs: Dict[Coordinates, Cost]):
         if len(costs) != 1:
-            raise ValueError('expecting costs for exactly one coordinate')
+            raise ValueError("expecting costs for exactly one coordinate")
         coordinates, cost = next(iter(costs.items()))
         if cost is None:
-            cost = float('inf')
+            cost = float("inf")
         if cost < self._best_cost:
             self._best_cost = cost
             self._cost_improved = True
@@ -75,7 +79,9 @@ class Torczon(SearchTechnique):
 
     def _initial_simplex_vertices(self):
         vertices = []
-        base_vertex_coords = list(1.0 - random.random() for _ in range(self._dimensionality))
+        base_vertex_coords = list(
+            1.0 - random.random() for _ in range(self._dimensionality)
+        )
         vertices.append(tuple(base_vertex_coords))
         for i in range(self._dimensionality):
             v = base_vertex_coords
@@ -92,10 +98,12 @@ class Torczon(SearchTechnique):
         expanded_vertices = []
         center = self._base_simplex.vertices[self._current_center]
         for v in self._base_simplex.vertices:
-            new_v = clamp_coordinates_capped(tuple(
-                center[d] * (1 - factor) + v[d] * factor
-                for d in range(self._dimensionality)
-            ))
+            new_v = clamp_coordinates_capped(
+                tuple(
+                    center[d] * (1 - factor) + v[d] * factor
+                    for d in range(self._dimensionality)
+                )
+            )
             expanded_vertices.append(new_v)
         return expanded_vertices
 
@@ -105,7 +113,7 @@ class Torczon(SearchTechnique):
     def _contract_base_simplex_vertices(self):
         return self._expand_base_simplex_vertices(self._param_contraction)
 
-    def _switch_state(self, new_state: 'Torczon.State'):
+    def _switch_state(self, new_state: "Torczon.State"):
         self._current_state = new_state
         self._current_vertex = 0
         self._cost_improved = False
@@ -127,7 +135,7 @@ class Torczon(SearchTechnique):
                 self._base_simplex.vertices = self._contract_base_simplex_vertices()
                 self._base_simplex.best_vertex = 0
                 self._current_simplex = self._base_simplex
-                self._best_cost = float('inf')
+                self._best_cost = float("inf")
                 self._current_center = 0
                 self._switch_state(Torczon.State.TORC_INITIAL)
         elif self._current_state == Torczon.State.TORC_EXPANDED:
